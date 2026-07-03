@@ -1,209 +1,113 @@
-# FHIR Medical Informatics Practice Project
+# MedBridge 醫橋 — AI-Assisted FHIR Clinical Platform
 
-A simple, standalone HTML + JavaScript application for learning FHIR (Fast Healthcare Interoperability Resources) concepts.
-
-## 🚀 Quick Start
-
-1. **Open the application**: Simply double-click `index.html` to open it in your web browser
-2. **No server required**: This is a completely client-side application
-3. **Start exploring**: Browse patient data, vital signs, and medical conditions
-
-## 📁 Project Structure
+A working implementation of the MedBridge product speculation: a HL7 FHIR R4
+clinical data platform with an AI layer (Google Gemini) for patient-facing
+plain-language Q&A and doctor-facing clinical decision support (CDS Hooks).
 
 ```
-D:\FHIR\
-├── index.html      # Main HTML page with styling
-├── fhir-data.js    # Sample FHIR resources (Patient, Observation, Condition)
-├── app.js          # Application logic and interactivity
-└── README.md       # This file
+前端 (Client)   Vue.js — 病人 App + 醫師 EHR 模擬器
+後端 (Server)   Node.js/Express — FHIR API 閘道 + AI 邏輯 + CDS Hooks 服務
+外部服務        Google Gemini（AI 大腦）、HAPI FHIR（資料庫）
 ```
 
-## ✨ Features
+## Project Structure
 
-### 1. Patient Management
-- View list of patients with demographics
-- Search patients by name, ID, or condition
-- Click on a patient to view detailed information
-
-### 2. Clinical Data
-- **Observations**: Vital signs (blood pressure, heart rate, temperature) and lab results
-- **Conditions**: Medical diagnoses with status tracking
-- Real FHIR-compliant data structure
-
-### 3. Three Main Views
-- **Patients Tab**: Browse and search patient records
-- **Overview Tab**: Statistics and FHIR introduction
-- **JSON Tab**: View raw FHIR JSON data with syntax highlighting
-
-## 🎓 Learning Objectives
-
-This project demonstrates:
-
-1. **FHIR Resource Types**
-   - Patient: Demographics and administrative data
-   - Observation: Vital signs and lab results
-   - Condition: Medical diagnoses and problems
-
-2. **FHIR Data Elements**
-   - `resourceType`: Type of FHIR resource
-   - `id`: Unique identifier
-   - `status`: Clinical status of records
-   - `code`: Standardized codes (LOINC, SNOMED CT)
-   - `subject`: Reference to patient
-   - `valueQuantity`: Measurements with units
-   - `effectiveDateTime`: When observation was made
-
-3. **Code Systems Used**
-   - **LOINC** (Logical Observation Identifiers Names and Codes): For lab tests and vital signs
-   - **SNOMED CT**: For clinical terms and conditions
-   - **HL7 Terminology**: For status and category codes
-
-## 📊 Sample Data Included
-
-### Patients (3)
-- John Michael Smith (39 years old, Boston)
-- Emily Rose Johnson (35 years old, New York)
-- Robert James Williams (47 years old, Chicago) - Has hypertension and diabetes
-
-### Observations (11)
-- Blood pressure measurements (systolic and diastolic)
-- Heart rate readings
-- Body temperature
-- Blood glucose levels
-
-### Conditions (3)
-- Essential hypertension (active)
-- Type 2 diabetes mellitus (active)
-- Acute sinusitis (resolved)
-
-## 🔍 How to Use
-
-### Search for Patients
-1. Type in the search box (e.g., "Smith", "diabetes", "patient-001")
-2. Press Enter or click Search
-3. Click on a patient card to view details
-
-### View Patient Details
-1. Click on any patient card
-2. See demographics, vital signs, and conditions
-3. Click "← Back to Patients" to return
-
-### Explore FHIR JSON
-1. Click on the "FHIR JSON" tab
-2. View the complete FHIR data structure
-3. Color-coded JSON for easy reading
-
-## 🌐 FHIR Concepts Demonstrated
-
-### Patient Resource
-```json
-{
-  "resourceType": "Patient",
-  "id": "patient-001",
-  "name": [{
-    "family": "Smith",
-    "given": ["John", "Michael"]
-  }],
-  "gender": "male",
-  "birthDate": "1985-03-15"
-}
+```
+FHIR/
+├── backend/                 Node.js/Express API
+│   ├── src/
+│   │   ├── server.js        App entrypoint
+│   │   ├── config.js        Env-driven config
+│   │   ├── routes/
+│   │   │   ├── fhir.js      Proxies/aggregates the HAPI FHIR server
+│   │   │   ├── ai.js        Gemini-powered patient chat + clinician summary
+│   │   │   └── cds.js       CDS Hooks service (discovery + 2 hooks)
+│   │   ├── services/
+│   │   │   ├── fhirClient.js   Thin axios client for HAPI FHIR
+│   │   │   └── geminiService.js Gemini prompt/response wrappers
+│   │   └── data/sampleData.js  Demo patients/observations/conditions/etc.
+│   └── scripts/seed.js      Loads sampleData.js into the FHIR server
+├── frontend/                 Vue 3 + Vite SPA
+│   └── src/
+│       ├── views/
+│       │   ├── Landing.vue      Role picker
+│       │   ├── PatientApp.vue   Patient dashboard + AI chat
+│       │   └── DoctorEHR.vue    EHR chart view + CDS Hooks demo
+│       └── components/       VitalsGrid, ConditionList, Timeline, AIChat, CDSCard, PrescribeForm...
+├── docker-compose.yml         Local HAPI FHIR + Postgres
+└── legacy-static-demo/        The original standalone HTML/JS learning demo (kept for reference)
 ```
 
-### Observation Resource
-```json
-{
-  "resourceType": "Observation",
-  "status": "final",
-  "code": {
-    "coding": [{
-      "system": "http://loinc.org",
-      "code": "8480-6",
-      "display": "Systolic blood pressure"
-    }]
-  },
-  "valueQuantity": {
-    "value": 120,
-    "unit": "mmHg"
-  }
-}
+## Architecture
+
+```
+Vue Patient App ──┐
+                   ├──► Express API ──► HAPI FHIR (data)
+Vue Doctor EHR ────┘         │
+                              └──► Google Gemini (AI reasoning)
 ```
 
-### Condition Resource
-```json
-{
-  "resourceType": "Condition",
-  "clinicalStatus": {
-    "coding": [{
-      "code": "active"
-    }]
-  },
-  "code": {
-    "coding": [{
-      "system": "http://snomed.info/sct",
-      "code": "38341003",
-      "display": "Hypertension"
-    }]
-  }
-}
+- **FHIR API gateway**: `GET /api/fhir/patients`, `GET /api/fhir/patients/:id/summary`
+  (built on the FHIR `$everything` operation) give the frontend simplified,
+  pre-aggregated views of a patient's compartment.
+- **AI logic**: `POST /api/ai/ask` answers a patient's question in plain
+  language, grounded only in their own FHIR data. `POST /api/ai/summarize`
+  produces a clinician-facing chart summary.
+- **CDS Hooks** (https://cds-hooks.org): `GET /cds-services` is a standard
+  discovery document; `POST /cds-services/medbridge-patient-view` returns an
+  AI insight card when a chart is opened; `POST /cds-services/medbridge-medication-check`
+  checks a proposed prescription against the patient's allergies/medications/
+  conditions and returns an `info`/`warning`/`critical` card — the same
+  pattern a real EHR would use to call an external CDS service.
+
+## Prerequisites
+
+- Node.js 20+
+- Docker (for the local HAPI FHIR server) — or point `FHIR_BASE_URL` at any
+  FHIR R4 server you already have (e.g. `https://hapi.fhir.org/baseR4` for a
+  quick, non-persistent try)
+- A Google Gemini API key from https://aistudio.google.com/apikey
+
+## Setup
+
+### 1. Start the FHIR server
+
+```bash
+docker compose up -d
+# HAPI FHIR will be available at http://localhost:8080/fhir (takes ~30-60s to boot)
 ```
 
-## 📚 Further Learning
+### 2. Backend
 
-### Official FHIR Resources
-- [FHIR Official Website](https://www.hl7.org/fhir/)
-- [FHIR Documentation](https://www.hl7.org/fhir/documentation.html)
-- [FHIR Resource List](https://www.hl7.org/fhir/resourcelist.html)
+```bash
+cd backend
+cp .env.example .env
+# edit .env and set GEMINI_API_KEY
+npm install
+npm run seed   # loads the two demo patients (陳建明 / 林美玉) into HAPI FHIR
+npm run dev    # http://localhost:3000
+```
 
-### Code Systems
-- [LOINC](https://loinc.org/) - Lab tests and observations
-- [SNOMED CT](https://www.snomed.org/) - Clinical terminology
-- [HL7 Terminology](http://terminology.hl7.org/) - Standard codes
+### 3. Frontend
 
-## 🛠️ Customization Ideas
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev    # http://localhost:5173
+```
 
-1. **Add more patients**: Edit `fhir-data.js` and add new patient objects
-2. **Add medication data**: Create MedicationRequest resources
-3. **Add allergy data**: Create AllergyIntolerance resources
-4. **Connect to real FHIR server**: Replace static data with API calls
-5. **Add data entry forms**: Create new FHIR resources through UI
-6. **Implement validation**: Add FHIR profile validation
+Open http://localhost:5173, pick **病人 App** to try the patient chat, or
+**醫師 EHR 模擬器** to browse a patient chart, generate an AI summary, and
+trigger the CDS Hooks medication-safety check.
 
-## 💡 Practice Exercises
+## Notes
 
-1. **Add a new patient** with complete demographics
-2. **Create observations** for weight and height (BMI calculation)
-3. **Add a medication** resource for one of the conditions
-4. **Implement a filter** to show only active conditions
-5. **Create a chart** to visualize blood pressure trends
-
-## 🎯 Next Steps
-
-1. Learn about FHIR **profiles** and **extensions**
-2. Explore **FHIR REST API** operations (GET, POST, PUT, DELETE)
-3. Study **FHIR search** parameters and operations
-4. Practice with a **public FHIR test server**
-5. Build a more complex application with a backend
-
-## 📝 Notes
-
-- This is a **frontend-only** application for learning purposes
-- All data is stored in JavaScript (no database)
-- Data persists only during the browser session
-- No authentication or security implementation
-- Perfect for understanding FHIR data structures
-
-## 🤝 Resources for Practice
-
-- [Public FHIR Test Servers](https://wiki.hl7.org/Publicly_Available_FHIR_Servers_for_testing)
-- [FHIR Sandbox Environments](https://www.hl7.org/fhir/overview.html)
-- [SMART on FHIR](https://smarthealthit.org/) - Healthcare apps platform
-
-## 📖 License
-
-This is an educational project for personal learning and practice.
-
----
-
-**Happy Learning! 🎉**
-
-Explore FHIR resources, modify the code, and build your understanding of healthcare interoperability standards.
+- This is a development scaffold: there is no authentication. `PatientApp.vue`
+  lets you pick which demo patient you "are"; a real deployment would gate
+  this behind SMART on FHIR / OAuth2.
+- All AI responses include a disclaimer and are explicitly framed as decision
+  support, not a diagnosis — the physician/patient always retains judgment.
+- `legacy-static-demo/` is the original single-file HTML/JS FHIR learning
+  project this repo started from; it's untouched and still opens directly in
+  a browser.

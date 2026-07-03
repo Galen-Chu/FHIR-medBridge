@@ -1,0 +1,20 @@
+{
+  "name": "medbridge-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MedBridge FHIR backend: API gateway, AI logic (Google Gemini), and CDS Hooks service in front of a HAPI FHIR server",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.10.0",
+    "axios": "^1.7.9",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
