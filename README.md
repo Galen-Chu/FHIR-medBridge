@@ -13,7 +13,7 @@ plain-language Q&A and doctor-facing clinical decision support (CDS Hooks).
 ## Project Structure
 
 ```
-FHIR/
+FHIR-medBridge/
 ├── backend/                 Node.js/Express API
 │   ├── src/
 │   │   ├── server.js        App entrypoint
@@ -49,11 +49,12 @@ Vue Doctor EHR ────┘         │
 
 - **FHIR API gateway**: `GET /api/fhir/patients`, `GET /api/fhir/patients/:id/summary`
   (built on the FHIR `$everything` operation) give the frontend simplified,
-  pre-aggregated views of a patient's compartment.
+  pre-aggregated views of a patient's compartment. `GET /api/health` reports
+  service status.
 - **AI logic**: `POST /api/ai/ask` answers a patient's question in plain
   language, grounded only in their own FHIR data. `POST /api/ai/summarize`
   produces a clinician-facing chart summary.
-- **CDS Hooks** (https://cds-hooks.org): `GET /cds-services` is a standard
+- **CDS Hooks** (https://cds-hooks.hl7.org): `GET /cds-services` is a standard
   discovery document; `POST /cds-services/medbridge-patient-view` returns an
   AI insight card when a chart is opened; `POST /cds-services/medbridge-medication-check`
   checks a proposed prescription against the patient's allergies/medications/
